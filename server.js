@@ -137,6 +137,33 @@ async function startServer() {
       }
     });
 
+    // list all teachers
+    app.get('/teachers', async (req, res, next) => {
+      try {
+        res.send(await db.collection('teacher').find({}).toArray());
+      } catch (err) {
+        next(err);
+      }
+    });
+
+    // all lessons taught by one teacher
+    app.get('/teachers/:id/lessons', async (req, res, next) => {
+      try {
+        if (!ObjectId.isValid(req.params.id)) {
+          return res.status(400).send({ msg: 'Invalid teacher id' });
+        }
+        const teacher = await db.collection('teacher').findOne({ _id: new ObjectId(req.params.id) });
+        if (!teacher) {
+          return res.status(404).send({ msg: 'Teacher not found' });
+        }
+        const lessons = await db.collection('lesson')
+          .find({ _id: { $in: teacher.lessonIds } }).toArray();
+        res.send(lessons);
+      } catch (err) {
+        next(err);
+      }
+    });
+
     // error handler
     app.use((err, req, res, next) => {
       console.error(err);
