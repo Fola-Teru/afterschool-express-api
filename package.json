@@ -1,0 +1,25 @@
+{
+  "name": "afterschool-express-api",
+  "version": "1.0.0",
+  "description": "Express.js and MongoDB REST API for the CST3144 after-school classes web app",
+  "main": "server.js",
+  "scripts": {
+  "start": "node server.js"
+},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Fola-Teru/afterschool-express-api.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Fola-Teru/afterschool-express-api/issues"
+  },
+  "homepage": "https://github.com/Fola-Teru/afterschool-express-api#readme",
+  "dependencies": {
+    "express": "^4.22.3",
+    "mongodb": "^7.9.1"
+  }
+}
