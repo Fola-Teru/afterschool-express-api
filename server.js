@@ -108,6 +108,35 @@ async function startServer() {
       }
     });
 
+    // number of spaces already purchased for one lesson
+    app.get('/enrolment/:lessonid', async (req, res, next) => {
+      try {
+        const id = req.params.lessonid;
+        if (!ObjectId.isValid(id)) {
+          return res.status(400).send({ msg: 'Invalid lesson id' });
+        }
+        const lesson = await db.collection('lesson').findOne({ _id: new ObjectId(id) });
+        if (!lesson) {
+          return res.status(404).send({ msg: 'Lesson not found' });
+        }
+
+        // orders that include this lesson
+        const orders = await db.collection('order').find({ 'items.lessonId': id }).toArray();
+
+        let enrolment = 0;
+        for (let i = 0; i < orders.length; i++) {
+          for (let j = 0; j < orders[i].items.length; j++) {
+            if (orders[i].items[j].lessonId === id) {
+              enrolment += orders[i].items[j].spaces;
+            }
+          }
+        }
+        res.send({ lessonId: id, topic: lesson.topic, enrolment: enrolment });
+      } catch (err) {
+        next(err);
+      }
+    });
+
     // error handler
     app.use((err, req, res, next) => {
       console.error(err);
