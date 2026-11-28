@@ -49,7 +49,47 @@ async function startServer() {
       res.send('After-school API is running. Try /lessons');
     });
 
-    // the next steps (logger, images, routes) go here, before app.listen
+    // return all lessons as JSON
+    app.get('/lessons', async (req, res, next) => {
+      try {
+        const lessons = await db.collection('lesson').find({}).toArray();
+        res.send(lessons);
+      } catch (err) {
+        next(err);
+      }
+    });
+
+    // save a new order
+    app.post('/orders', async (req, res, next) => {
+      try {
+        const result = await db.collection('order').insertOne(req.body);
+        res.status(201).send({ msg: 'success', insertedId: result.insertedId });
+      } catch (err) {
+        next(err);
+      }
+    });
+
+    // update any field of one lesson
+    app.put('/lessons/:id', async (req, res, next) => {
+      try {
+        if (!ObjectId.isValid(req.params.id)) {
+          return res.status(400).send({ msg: 'Invalid ObjectId' });
+        }
+        const result = await db.collection('lesson').updateOne(
+          { _id: new ObjectId(req.params.id) },
+          { $set: req.body }
+        );
+        res.send(result.matchedCount === 1 ? { msg: 'success' } : { msg: 'error' });
+      } catch (err) {
+        next(err);
+      }
+    });
+
+    // error handler
+    app.use((err, req, res, next) => {
+      console.error(err);
+      res.status(500).send({ error: 'Server error' });
+    });
 
     const port = process.env.PORT || 3000;
     app.listen(port, () => console.log('Server running on port ' + port));
