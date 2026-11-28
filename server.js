@@ -85,6 +85,29 @@ async function startServer() {
       }
     });
 
+    // search lessons by topic, location, price or spaces
+    app.get('/search', async (req, res, next) => {
+      try {
+        const q = (req.query.q || '').trim();
+        if (!q) {
+          return res.send(await db.collection('lesson').find({}).toArray());
+        }
+        // escape special characters so the text is treated literally
+        const safe = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const lessons = await db.collection('lesson').find({
+          $or: [
+            { topic: { $regex: safe, $options: 'i' } },
+            { location: { $regex: safe, $options: 'i' } },
+            { $expr: { $regexMatch: { input: { $toString: '$price' }, regex: safe } } },
+            { $expr: { $regexMatch: { input: { $toString: '$space' }, regex: safe } } }
+          ]
+        }).toArray();
+        res.send(lessons);
+      } catch (err) {
+        next(err);
+      }
+    });
+
     // error handler
     app.use((err, req, res, next) => {
       console.error(err);
