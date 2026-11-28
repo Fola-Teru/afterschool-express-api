@@ -1,5 +1,6 @@
 const express = require('express');
 const { MongoClient, ObjectId } = require('mongodb');
+const path = require('path');
 
 const app = express();
 
@@ -22,6 +23,14 @@ app.use((req, res, next) => {
     return res.sendStatus(200);
   }
   next();
+});
+
+// static image middleware: serves files from the images folder
+app.use('/images', express.static(path.join(__dirname, 'images')));
+
+// if no file matched, express.static passes the request on to here
+app.use('/images', (req, res) => {
+  res.status(404).send({ error: 'Image not found: ' + req.url });
 });
 
 // connect to MongoDB Atlas (string comes from an environment variable)
