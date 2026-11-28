@@ -3,6 +3,13 @@ const { MongoClient, ObjectId } = require('mongodb');
 
 const app = express();
 
+// logger middleware: runs for every request
+app.use((req, res, next) => {
+  console.log(new Date().toISOString() + ' | ' + req.method + ' ' + req.url);
+  res.on('finish', () => console.log('   -> status ' + res.statusCode));
+  next();
+});
+
 // read JSON sent in request bodies
 app.use(express.json());
 
